@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make all
+      - name: Run automatic demo
+        run: timeout 60 ./build/demo | tee demo.log && grep -q "reached Side B" demo.log
+      - name: Run concurrent demo
+        run: timeout 60 ./build/concurrent_demo
